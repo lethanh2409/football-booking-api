@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,6 +89,23 @@ public class FieldService {
             slots.add(new TimeSlot(start, end, !taken && start.isAfter(now)));
         }
         return slots;
+    }
+
+    /**
+     * Active fields that are open and have no booking in [start, start + hours).
+     * Used by the chatbot to answer "which fields are free on Saturday at 19:00?".
+     */
+    public List<Field> findAvailable(String district, FieldType type, LocalDateTime start, int hours) {
+        LocalDateTime end = start.plusHours(hours);
+        int endHour = end.getHour() == 0 ? 24 : end.getHour();
+        return fieldRepository.search(blankToNull(district), type, PageRequest.of(0, 50)).stream()
+                .filter(f -> start.getHour() >= f.getOpenHour() && endHour <= f.getCloseHour())
+                .filter(f -> bookingRepository.findActiveInRange(f.getId(), start, end).isEmpty())
+                .toList();
+    }
+
+    public List<String> districts() {
+        return fieldRepository.findActiveDistricts();
     }
 
     public void checkOwner(Field field, AuthUser user) {

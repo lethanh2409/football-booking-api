@@ -11,6 +11,14 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  ai:
+    google:
+      genai:
+        # Lấy key miễn phí tại https://aistudio.google.com/apikey rồi đặt biến môi trường GEMINI_API_KEY
+        api-key: ${GEMINI_API_KEY:not-set}
+        chat:
+          model: ${GEMINI_MODEL:gemini-2.5-flash}
+          temperature: 0.3
 
 app:
   jwt:
@@ -20,6 +28,9 @@ app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   seed-data: ${SEED_DATA:true}
+  chat:
+    history-size: 20
+
 
 springdoc:
   swagger-ui:

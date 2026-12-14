@@ -18,4 +18,7 @@ public interface FieldRepository extends JpaRepository<Field, Long> {
     Page<Field> search(@Param("district") String district, @Param("type") FieldType type, Pageable pageable);
 
     List<Field> findByOwnerId(Long ownerId);
+
+    @Query("SELECT DISTINCT f.district FROM Field f WHERE f.active = true ORDER BY f.district")
+    List<String> findActiveDistricts();
 }

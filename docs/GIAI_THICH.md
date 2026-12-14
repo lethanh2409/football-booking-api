@@ -57,8 +57,28 @@ Code dùng `LocalDateTime.now(clock)` thay vì `LocalDateTime.now()`. Trong test
 Không có bảng khung giờ riêng. Từ giờ mở cửa và đóng cửa của sân, service chia ra các slot 1 tiếng,
 rồi đánh dấu slot nào bị lượt đặt (chưa huỷ) chồng lên. Ít dữ liệu hơn, không phải sinh slot trước.
 
+## 8. Chatbot AI hoạt động thế nào (tool calling)
+
+LLM không tự truy cập database được. Ta "cấp" cho nó vài hàm Java có mô tả (`@Tool` trong `BookingTools`).
+Một lượt chat:
+
+1. `ChatService` gửi cho Gemini: system prompt (hôm nay là ngày nào, quy tắc), 20 tin nhắn gần nhất, câu hỏi mới, và mô tả các công cụ.
+2. Gemini đọc "tối mai 7h có sân ở Cầu Giấy không", tự đổi thành `searchAvailableFields(date=2026-12-15, startHour=19, hours=1, district=Cầu Giấy)` và yêu cầu gọi hàm đó.
+3. Spring AI chạy hàm Java thật, gửi kết quả JSON lại cho Gemini.
+4. Gemini viết câu trả lời tiếng Việt từ dữ liệu thật. Bước 2 và 3 có thể lặp vài lần.
+
+Vì sao AI chỉ "đề xuất" mà không tự đặt sân: LLM có thể hiểu sai ("thứ 7 này" thành thứ 7 tuần sau).
+Hành động tốn tiền phải do người dùng xác nhận. Đây là nguyên tắc "human in the loop", rất hay bị hỏi khi phỏng vấn về AI.
+
+Vì sao `BookingTools` không phải Spring bean mà `new` cho mỗi request: để gắn với người đang đăng nhập
+và gom các đề xuất của riêng lượt chat đó, không lẫn giữa các người dùng.
+
+Vì sao không mở transaction quanh lời gọi AI: gọi Gemini mất vài giây; giữ kết nối database trong lúc chờ
+sẽ làm cạn connection pool khi nhiều người chat cùng lúc.
+
 ## Việc nên tự làm thêm để hiểu sâu
 
 - Thêm API xoá mềm sân (`active = false`).
 - Viết test cho `FieldService.availability`.
+- Thêm công cụ `cancelBooking` cho chatbot, nhớ là cũng phải để người dùng xác nhận.
 - Đọc log SQL (`spring.jpa.show-sql: true`) và tìm chỗ có N+1 query ở danh sách sân, rồi thử tối ưu.

@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fields", "/api/fields/*",
-                                "/api/fields/*/availability", "/api/fields/*/reviews").permitAll()
+                                "/api/fields/*/availability", "/api/fields/*/reviews", "/api/fields/*/reviews/summary").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> writeError(res, 401, "Bạn cần đăng nhập"))

@@ -22,10 +22,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReviewController {
 
     private final ReviewService reviewService;
+    private final ReviewSummaryService reviewSummaryService;
 
     @GetMapping
     public List<ReviewResponse> list(@PathVariable Long fieldId) {
         return reviewService.forField(fieldId);
+    }
+
+    @GetMapping("/summary")
+    public ReviewSummaryService.ReviewSummary summary(@PathVariable Long fieldId) {
+        return reviewSummaryService.summarize(fieldId);
     }
 
     @PostMapping
