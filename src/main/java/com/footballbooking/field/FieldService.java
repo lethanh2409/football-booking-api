@@ -47,6 +47,11 @@ public class FieldService {
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sân #" + id));
     }
 
+    /** Active and inactive fields owned by the current user, for the owner dashboard. */
+    public List<FieldResponse> mine(AuthUser owner) {
+        return fieldRepository.findByOwnerId(owner.id()).stream().map(this::toResponse).toList();
+    }
+
     @Transactional
     public FieldResponse create(FieldRequest request, AuthUser owner) {
         Field field = new Field();

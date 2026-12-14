@@ -59,6 +59,7 @@ Biến môi trường: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CO
 | GET | `/api/fields?district=&type=&page=` | công khai | Tìm sân |
 | GET | `/api/fields/{id}` | công khai | Chi tiết sân, điểm đánh giá |
 | GET | `/api/fields/{id}/availability?date=2026-12-20` | công khai | Khung giờ trống trong ngày |
+| GET | `/api/fields/mine` | OWNER | Danh sách sân của mình |
 | POST/PUT | `/api/fields`, `/api/fields/{id}` | OWNER | Thêm, sửa sân |
 | POST | `/api/bookings` | đăng nhập | Đặt sân (1 đến 3 giờ, giờ chẵn) |
 | GET | `/api/bookings/me` | đăng nhập | Lịch sử đặt sân |

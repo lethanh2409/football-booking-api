@@ -39,6 +39,12 @@ public class FieldController {
         return fieldService.search(district, type, pageable);
     }
 
+    @GetMapping("/mine")
+    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    public List<FieldResponse> mine(@AuthenticationPrincipal AuthUser user) {
+        return fieldService.mine(user);
+    }
+
     @GetMapping("/{id}")
     public FieldResponse get(@PathVariable Long id) {
         return fieldService.get(id);
